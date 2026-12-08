@@ -1345,4 +1345,47 @@ router.post('/generate-tense-quiz', async (req, res) => {
         return res.status(500).json({ error: 'Internal Server Error' });
     }
 });
+// Feynman AI Duel (Teach back to naive persona)
+router.post('/feynman-duel', async (req, res) => {
+    const { topic, persona = 'alien', userExplanation, currentClarity = 0, history = [] } = req.body;
+    if (!topic || !userExplanation) {
+        return res.status(400).json({ error: 'Topic and userExplanation are required' });
+    }
+    try {
+        const result = await gemini_service_1.GeminiService.feynmanDuel({
+            topic,
+            persona,
+            userExplanation,
+            currentClarity: Number(currentClarity) || 0,
+            history
+        });
+        return res.json(result);
+    }
+    catch (error) {
+        console.error('[AI] Feynman Duel error:', error.message);
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
+});
+// Time Machine Historical Figure Live Interview
+router.post('/historical-interview', async (req, res) => {
+    const { figureName, figureRole, era, question, languageMode = 'bilingual', history = [] } = req.body;
+    if (!figureName || !question) {
+        return res.status(400).json({ error: 'figureName and question are required' });
+    }
+    try {
+        const result = await gemini_service_1.GeminiService.historicalInterview({
+            figureName,
+            figureRole: figureRole || 'Inventor & Scholar',
+            era: era || 'History',
+            question,
+            languageMode,
+            history
+        });
+        return res.json(result);
+    }
+    catch (error) {
+        console.error('[AI] Historical Interview error:', error.message);
+        return res.status(500).json({ error: 'Internal Server Error' });
+    }
+});
 exports.default = router;

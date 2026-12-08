@@ -2601,5 +2601,154 @@ ${wordList}
             };
         }
     }
+    /**
+     * Feynman AI Duel: Evaluate user's explanation to a naive persona (alien, 8yo kid, booting robot)
+     */
+    static async feynmanDuel(params) {
+        const { topic, persona, userExplanation, currentClarity, history = [] } = params;
+        const personaProfiles = {
+            alien: 'Bạn là Zorp — một người ngoài hành tinh ngây thơ từ Sao Hỏa mới đến Trái Đất. Bạn không biết thuật ngữ phức tạp, hay so sánh mọi thứ với tàu vũ trụ, thiên thạch, kẹo vũ trụ và tia laser. Rất tò mò và hay hỏi vặn hài hước.',
+            kid: 'Bạn là Bé Bi 8 tuổi cực kỳ lanh lợi nhưng không thích lý thuyết khô khan. Nếu giải thích toàn chữ hàn lâm là bạn ngáp ngủ hoặc hỏi vặn "Ủa sao lại thế hả anh/chị? Giống trò chơi điện tử hay ăn bánh kem không?".',
+            robot: 'Bạn là Unit-01 — một chú Robot mới khởi tạo hệ điều hành. Bạn hiểu mọi thứ theo logic đời thực, step-by-step và ví dụ cụ thể. Nếu thiếu ví dụ thực tế, não mạch của bạn sẽ báo lỗi "404 Không Hiểu".'
+        };
+        try {
+            const historySnippet = history.slice(-6).map(m => `${m.role === 'user' ? 'Người dạy' : 'Học trò'}: ${m.content}`).join('\n');
+            const prompt = `
+        Vai trò: ${personaProfiles[persona] || personaProfiles.alien}
+        Chủ đề người chơi đang cố giải thích cho bạn: "${topic}"
+        Điểm "Thông Não" (Clarity) hiện tại: ${currentClarity}/100.
+        Lịch sử hội thoại gần nhất:
+        ${historySnippet || '(Bắt đầu cuộc trò chuyện)'}
+
+        Lời giảng mới nhất của người chơi:
+        """
+        ${userExplanation}
+        """
+
+        NHIỆM VỤ ĐÁNH GIÁ THEO PHƯƠNG PHÁP FEYNMAN:
+        1. Đánh giá xem lời giải thích mới nhất có:
+           - Dễ hiểu, ngôn ngữ đời thường?
+           - Có ví dụ thực tế hoặc phép ẩn dụ/so sánh thú vị (như "giống như...", "ví dụ...")?
+           - Giải quyết được câu hỏi vặn trước đó chưa?
+           - Có quá nhiều thuật ngữ khó hiểu mà không giải nghĩa hay trả lời cụt lủn/sai kiến thức?
+        2. Tính toán Clarity Delta (tăng từ +8 đến +38 nếu giải thích hay, dễ hiểu, có ví dụ; +3 đến +10 nếu hơi ngắn hoặc chung chung; 0 đến -5 nếu dùng quá nhiều từ hàn lâm khó hiểu hoặc né tránh câu hỏi).
+        3. Viết phản hồi ĐÚNG NHẬP VAI bằng tiếng Việt hài hước, đáng yêu:
+           - Nhận xét phản ứng với lời giảng vừa rồi.
+           - Nếu newClarity < 100, LUÔN đặt 1 câu hỏi vặn ngây thơ nhưng sắc bén để ép người chơi giải thích sâu/đơn giản hơn nữa.
+           - Nếu newClarity >= 100, hãy reo hò "THÔNG NÃO HOÀN TOÀN!" và tóm tắt lại theo cách hài hước của nhân vật.
+
+        Trả về ĐÚNG JSON thuần túy:
+        {
+          "reply": "Câu phản hồi nhập vai hài hước và câu hỏi vặn tiếp theo bằng tiếng Việt",
+          "clarityDelta": 20,
+          "mood": "confused | thinking | curious | amazed | mindblown",
+          "feedbackTip": "1 dòng góp ý ngắn từ hệ thống (vd: 'Tuyệt! Phép ví von giúp tăng mạnh điểm Thông Não!' hoặc 'Mẹo: Thêm 1 ví dụ đời thực để nhân vật hiểu ngay!')",
+          "detectedAnalogy": true,
+          "funnyReaction": "Ví dụ: '👽 Ăng-ten của Zorp vừa bắt được sóng tri thức!'"
+        }
+      `;
+            const { text } = await GeminiService.generateContentWithFallback(prompt, undefined, true);
+            const parsed = GeminiService.cleanAndParseJson(text);
+            const delta = typeof parsed.clarityDelta === 'number' ? Math.max(-10, Math.min(40, parsed.clarityDelta)) : 15;
+            return {
+                reply: parsed.reply || 'Ồ! Nghe cũng xuôi tai đó, nhưng bạn lấy 1 ví dụ ngoài đời thật giúp mình tưởng tượng rõ hơn được không?',
+                clarityDelta: delta,
+                mood: parsed.mood || (currentClarity + delta >= 90 ? 'mindblown' : delta >= 15 ? 'amazed' : 'curious'),
+                feedbackTip: parsed.feedbackTip || 'Càng dùng ví dụ đời thường, thanh Thông Não càng tăng nhanh!',
+                detectedAnalogy: Boolean(parsed.detectedAnalogy),
+                funnyReaction: parsed.funnyReaction || '✨ Mạch não đang sáng dần lên!'
+            };
+        }
+        catch (error) {
+            console.error('[FeynmanDuel] AI fallback triggered:', error);
+            // Smart deterministic Feynman heuristic fallback
+            const lower = userExplanation.toLowerCase();
+            const words = userExplanation.trim().split(/\s+/).filter(Boolean).length;
+            const hasAnalogy = /giống như|như là|tưởng tượng|ví dụ|vd:|chẳng hạn|như kiểu|tức là|nói nôm na|đơn giản là/i.test(lower);
+            const hasJargonPenalty = words < 4;
+            let clarityDelta = 12;
+            if (words >= 15)
+                clarityDelta += 10;
+            if (hasAnalogy)
+                clarityDelta += 14;
+            if (hasJargonPenalty)
+                clarityDelta = 4;
+            const nextScore = Math.min(100, currentClarity + clarityDelta);
+            const reactions = {
+                alien: [
+                    `👽 Bíp bíp! Trái Đất nói nghe cũng thú vị đấy! Nhưng lỡ trên sao Hỏa không có cái này thì "${topic}" biến thành cái gì? Cho Zorp một ví dụ cụ thể hơn đi!`,
+                    `👽 Ăng-ten của tôi rung lên rồi! Có phải nó hơi giống lúc tàu vũ trụ sạc pin mặt trời không? Vậy còn trường hợp đặc biệt thì sao nhỉ?`,
+                    `🤯 ÔI TRỜI ƠI! Zorp đã thông não 100% về "${topic}" rồi! Quả nhiên sinh vật Trái Đất đỉnh thật sự!`
+                ],
+                kid: [
+                    `🧒 Dạ nghe cũng hơi hiểu rồi á! Mà tại sao lại phải làm vậy hả anh/chị? Ví dụ như khi em đi mua kem thì có giống thế không?`,
+                    `🧒 Àaaaa! Nghe vui ghê! Nhưng mà lỡ bạn em làm sai cái này thì có chuyện gì xảy ra tiếp theo ạ?`,
+                    `🤯 OAAAA! Em hiểu sạch sành sanh luôn rồi! Mai em lên lớp chém gió cho tụi bạn lác mắt!`
+                ],
+                robot: [
+                    `🤖 [LOADING...] Dữ liệu đầu vào khá tốt! Yêu cầu bổ sung thêm 1 ví dụ thực tế (IF... THEN...) để bộ xử lý thông suốt hơn!`,
+                    `🤖 [SYNC 80%] Đã khớp logic! Xin hỏi thêm: Điểm khác biệt lớn nhất của "${topic}" so với thứ bình thường là gì?`,
+                    `🤯 [OVERCLOCKED 100%] Hệ thống đã thông suốt hoàn toàn! Cảm ơn Giáo sư đã nâng cấp firmware tri thức!`
+                ]
+            };
+            const pool = reactions[persona] || reactions.alien;
+            const reply = nextScore >= 100 ? pool[2] : (hasAnalogy ? pool[1] : pool[0]);
+            return {
+                reply,
+                clarityDelta,
+                mood: nextScore >= 100 ? 'mindblown' : hasAnalogy ? 'amazed' : words < 5 ? 'confused' : 'curious',
+                feedbackTip: hasAnalogy
+                    ? 'Tuyệt vời! Bạn đã dùng ví von/ví dụ nên điểm Thông Não tăng cực mạnh!'
+                    : 'Mẹo: Thử dùng cụm "Giống như..." hoặc "Ví dụ..." để nhân vật hiểu ngay lập tức!',
+                detectedAnalogy: hasAnalogy,
+                funnyReaction: hasAnalogy ? '💡 Phát hiện phép ví von siêu dễ hiểu!' : '🧐 Đang căng não phân tích lời giảng...'
+            };
+        }
+    }
+    /**
+     * Time Machine Historical Figure Live Interview
+     */
+    static async historicalInterview(params) {
+        const { figureName, figureRole, era, question, languageMode, history = [] } = params;
+        try {
+            const historyStr = history.slice(-6).map(h => `${h.role === 'user' ? 'Nhà báo thời gian' : figureName}: ${h.content}`).join('\n');
+            const prompt = `
+        Bạn đang nhập vai nhân vật lịch sử: ${figureName} (${figureRole}, bối cảnh ${era}).
+        Một du hành gia thời gian vừa đặt câu hỏi phỏng vấn bạn.
+
+        Lịch sử trò chuyện:
+        ${historyStr || '(Câu hỏi mở đầu)'}
+
+        Câu hỏi mới: "${question}"
+        Chế độ ngôn ngữ yêu cầu: ${languageMode}
+
+        HÃY TRẢ LỜI ĐÚNG PHONG THÁI, KIẾN THỨC THỜI ĐẠI VÀ CÁ TÍNH CỦA ${figureName}.
+        Trả về ĐÚNG JSON thuần túy:
+        {
+          "replyEn": "Câu trả lời đầy cảm hứng, đậm chất nhân vật bằng tiếng Anh (3-5 câu tự nhiên, dùng từ vựng lịch sử/học thuật phù hợp)",
+          "replyVi": "Bản dịch tiếng Việt mượt mà, truyền cảm của câu trả lời trên",
+          "historicalFunFact": "1 sự thật thú vị hoặc câu nói bất hủ có thật liên quan đến chủ đề này (bằng tiếng Việt)",
+          "followUpSuggestions": [
+            "Câu hỏi gợi ý 1 (tiếng Anh hoặc song ngữ)",
+            "Câu hỏi gợi ý 2"
+          ]
+        }
+      `;
+            const { text } = await GeminiService.generateContentWithFallback(prompt, undefined, true);
+            return GeminiService.cleanAndParseJson(text);
+        }
+        catch (error) {
+            console.error('[HistoricalInterview] AI fallback triggered:', error);
+            return {
+                replyEn: `Greetings, traveler from the future! As ${figureName} in ${era}, your question about "${question.slice(0, 50)}" fascinates me deeply. Great discoveries always begin with relentless curiosity and the courage to question what others take for granted.`,
+                replyVi: `Chào nhà du hành từ tương lai! Trong vai trò ${figureName} tại thời kỳ ${era}, câu hỏi của bạn thực sự chạm đúng niềm trăn trở lớn nhất của tôi. Mọi phát minh vĩ đại đều khởi nguồn từ trí tò mò không ngừng và lòng can đảm dám đặt câu hỏi cho những điều tưởng chừng hiển nhiên.`,
+                historicalFunFact: `${figureName} nổi tiếng với tinh thần làm việc bền bỉ và tư duy đi trước thời đại tại ${era}.`,
+                followUpSuggestions: [
+                    'What was your biggest failure before succeeding?',
+                    'What advice would you give to young learners today?'
+                ]
+            };
+        }
+    }
 }
 exports.GeminiService = GeminiService;

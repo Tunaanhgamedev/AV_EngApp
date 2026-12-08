@@ -355,22 +355,162 @@ export const IMAGE_GUESS_POOL = [
 ];
 
 export const BOSS_BATTLE_SPELLS = [
-  { id: 'strike', name: 'Lexical Strike', desc: 'Đòn đánh thường bằng từ vựng', damage: 150, mp: 0, icon: '⚔️' },
-  { id: 'crit', name: 'Synonym Blast', desc: 'Sát thương chí mạng với từ đồng nghĩa', damage: 300, mp: 30, icon: '⚡' },
-  { id: 'shield', name: 'Grammar Shield', desc: 'Hồi 50 Giáp & 30 Máu với câu hỏi ngữ pháp', damage: 100, mp: 20, icon: '🛡️' },
-  { id: 'ultimate', name: 'Antonym Nova', desc: 'Chiêu cuối tiêu diệt với từ trái nghĩa', damage: 500, mp: 50, icon: '💥' }
+  { id: 'strike', name: 'Lexical Strike', desc: 'Đòn đánh nhanh bằng kiến thức (Không tốn MP)', damage: 150, mp: 0, icon: '⚔️' },
+  { id: 'crit', name: 'Lightning Slash', desc: 'Chém sét chí mạng (+10% tỷ lệ Crit tự nhiên)', damage: 280, mp: 25, icon: '⚡' },
+  { id: 'shield', name: 'Aegis Recovery', desc: 'Hồi 35 Máu & +40 Giáp khi trả lời đúng', damage: 110, mp: 20, icon: '🛡️' },
+  { id: 'ultimate', name: 'Supernova Strike', desc: 'Tuyệt kỹ tối thượng gây sát thương khổng lồ', damage: 480, mp: 50, icon: '💥' }
 ];
 
-export const BOSS_MONSTERS = [
-  { id: 'monster1', name: 'Grammar Titan', title: 'Khổng Lồ Ngữ Pháp', hp: 800, maxHp: 800, avatar: '👹', color: 'from-rose-600 to-red-800' },
-  { id: 'monster2', name: 'Lexicon Dragon', title: 'Rồng Từ Vựng Thượng Cổ', hp: 1200, maxHp: 1200, avatar: '🐉', color: 'from-amber-600 to-orange-800' },
-  { id: 'monster3', name: 'Phonetic Shadow', title: 'Bóng Ma Phát Âm', hp: 1500, maxHp: 1500, avatar: '💀', color: 'from-purple-700 to-slate-900' },
-  { id: 'monster4', name: 'Syntax Overlord', title: 'Chúa Tể Cú Pháp', hp: 2000, maxHp: 2000, avatar: '🤖', color: 'from-blue-600 to-indigo-900' },
-  { id: 'monster5', name: 'Idiom Phoenix', title: 'Phượng Hoàng Thành Ngữ', hp: 2500, maxHp: 2500, avatar: '🦅', color: 'from-amber-500 to-yellow-700' }
+export interface BossTopicQuestion {
+  q: string;
+  options: string[];
+  answer: number;
+  explain?: string;
+}
+
+export interface BossMonsterConfig {
+  id: string;
+  topicId: 'grammar' | 'vocab' | 'toeic' | 'ielts' | 'tech';
+  topicLabel: string;
+  name: string;
+  title: string;
+  hp: number;
+  maxHp: number;
+  atk: number;
+  avatar: string;
+  color: string;
+  weakness: string;
+}
+
+export const BOSS_MONSTERS: BossMonsterConfig[] = [
+  {
+    id: 'monster1',
+    topicId: 'grammar',
+    topicLabel: 'Ngữ Pháp & Thì',
+    name: 'Grammar Titan',
+    title: 'Khổng Lồ Ngữ Pháp',
+    hp: 800,
+    maxHp: 800,
+    atk: 20,
+    avatar: '👹',
+    color: 'from-rose-600 to-red-800',
+    weakness: 'Chia động từ & Mệnh đề'
+  },
+  {
+    id: 'monster2',
+    topicId: 'vocab',
+    topicLabel: 'Từ Vựng Oxford',
+    name: 'Lexicon Dragon',
+    title: 'Rồng Từ Vựng Thượng Cổ',
+    hp: 1100,
+    maxHp: 1100,
+    atk: 24,
+    avatar: '🐉',
+    color: 'from-amber-600 to-orange-800',
+    weakness: 'Đồng nghĩa & Trái nghĩa'
+  },
+  {
+    id: 'monster3',
+    topicId: 'toeic',
+    topicLabel: 'Tiếng Anh Công Sở (TOEIC)',
+    name: 'Corporate Overlord',
+    title: 'Trùm Cuối Văn Phòng',
+    hp: 1400,
+    maxHp: 1400,
+    atk: 26,
+    avatar: '🎩',
+    color: 'from-blue-600 to-indigo-900',
+    weakness: 'Thương mại & Hợp đồng'
+  },
+  {
+    id: 'monster4',
+    topicId: 'ielts',
+    topicLabel: 'Học Thuật (IELTS)',
+    name: 'Academic Sphinx',
+    title: 'Nhân Sư Học Thuật',
+    hp: 1700,
+    maxHp: 1700,
+    atk: 30,
+    avatar: '🦁',
+    color: 'from-purple-700 to-fuchsia-950',
+    weakness: 'Từ vựng C1-C2 & Idiom'
+  },
+  {
+    id: 'monster5',
+    topicId: 'tech',
+    topicLabel: 'Công Nghệ & Logic',
+    name: 'Syntax Cyborg',
+    title: 'Cỗ Máy Tư Duy Lỗi',
+    hp: 2000,
+    maxHp: 2000,
+    atk: 32,
+    avatar: '🤖',
+    color: 'from-cyan-600 to-slate-900',
+    weakness: 'Thuật ngữ Tech & Tư duy'
+  }
 ];
+
+export const BOSS_TOPIC_QUESTIONS: Record<BossMonsterConfig['topicId'], BossTopicQuestion[]> = {
+  grammar: [
+    { q: 'She ___ to the gym three times a week.', options: ['go', 'goes', 'is go', 'going'], answer: 1, explain: 'Thói quen hiện tại đơn với chủ ngữ số ít "She" -> goes.' },
+    { q: 'If I ___ a bird, I would fly around the world.', options: ['am', 'was', 'were', 'had been'], answer: 2, explain: 'Câu điều kiện loại 2 luôn ưu tiên "were" cho mọi ngôi.' },
+    { q: 'I look forward to ___ from you soon.', options: ['hear', 'hearing', 'heard', 'be heard'], answer: 1, explain: 'Cụm cố định: look forward to + V-ing.' },
+    { q: 'Hardly had I arrived ___ it started raining.', options: ['than', 'when', 'after', 'that'], answer: 1, explain: 'Đảo ngữ: Hardly had + S + V3 + WHEN + S + V2.' },
+    { q: 'By next month, they ___ this bridge for two years.', options: ['build', 'built', 'will have been building', 'are building'], answer: 2, explain: '"By next month + for two years" -> Tương lai hoàn thành tiếp diễn.' },
+    { q: 'The report ___ by the manager yesterday.', options: ['signed', 'was signed', 'is signing', 'has signed'], answer: 1, explain: 'Câu bị động ở thì Quá khứ đơn.' },
+    { q: 'Neither Tom nor his friends ___ ready for the trip.', options: ['is', 'are', 'was', 'be'], answer: 1, explain: 'Neither A nor B chia động từ theo chủ ngữ B gần nhất ("friends" -> số nhiều -> are).' },
+    { q: 'I regret ___ you that your application was rejected.', options: ['to inform', 'informing', 'informed', 'inform'], answer: 0, explain: 'regret + to V: lấy làm tiếc khi phải thông báo điều gì.' },
+    { q: 'She suggested ___ a short break after studying.', options: ['take', 'to take', 'taking', 'took'], answer: 2, explain: 'suggest + V-ing.' },
+    { q: 'Not only ___ smart, he is also extremely hardworking.', options: ['he is', 'is he', 'does he', 'was he'], answer: 1, explain: 'Đảo ngữ với Not only đứng đầu câu: Not only + to be/trợ động từ + S.' }
+  ],
+  vocab: [
+    { q: 'Từ "Meticulous" gần nghĩa nhất với:', options: ['Careless', 'Very careful and detailed', 'Lazy', 'Arrogant'], answer: 1, explain: 'Meticulous = tỉ mỉ, kỹ lưỡng đến từng chi tiết.' },
+    { q: 'Trái nghĩa của "Generous" (hào phóng) là:', options: ['Kind', 'Stingy / Mean', 'Wealthy', 'Cheerful'], answer: 1, explain: 'Stingy / Mean = keo kiệt, bủn xỉn.' },
+    { q: 'Từ "Resilient" mô tả khả năng nào?', options: ['Dễ vỡ', 'Kiên cường, phục hồi nhanh', 'Bỏ cuộc sớm', 'Nóng tính'], answer: 1, explain: 'Resilient = kiên cường, bền bỉ trước khó khăn.' },
+    { q: '"Persevere" mang ý nghĩa gì?', options: ['Kiên trì bền bỉ', 'Trì hoãn', 'Phá hủy', 'Nghi ngờ'], answer: 0, explain: 'Persevere = kiên trì theo đuổi mục tiêu dù gian nan.' },
+    { q: 'Từ "Abundant" đồng nghĩa với:', options: ['Scarce', 'Plentiful', 'Tiny', 'Rare'], answer: 1, explain: 'Abundant = Plentiful (phong phú, dồi dào).' },
+    { q: '"Benevolent" trong tiếng Việt nghĩa là:', options: ['Ích kỷ', 'Nhân từ, tốt bụng', 'Hung dữ', 'Nhút nhát'], answer: 1, explain: 'Benevolent = nhân hậu, hay làm việc thiện.' },
+    { q: 'Chọn từ viết đúng chính tả:', options: ['Accomodation', 'Acommodation', 'Accommodation', 'Acomodattion'], answer: 2, explain: 'Accommodation có 2 chữ c và 2 chữ m.' },
+    { q: '"Eloquent" miêu tả người có tài:', options: ['Ăn nói lưu loát, hùng biện', 'Tính nhẩm siêu nhanh', 'Ngủ nhiều', 'Vẽ đẹp'], answer: 0, explain: 'Eloquent = hùng hồn, diễn đạt trôi chảy đầy thuyết phục.' },
+    { q: 'Trái nghĩa với "Optimistic" (lạc quan):', options: ['Confident', 'Pessimistic', 'Dynamic', 'Brilliant'], answer: 1, explain: 'Pessimistic = bi quan.' }
+  ],
+  toeic: [
+    { q: 'Vui lòng gửi hóa đơn tới phòng kế toán — "hóa đơn" là:', options: ['Invoice', 'Warranty', 'Itinerary', 'Dividend'], answer: 0, explain: 'Invoice = hóa đơn thanh toán.' },
+    { q: '"All employees must ___ with safety regulations."', options: ['comply', 'defy', 'resist', 'avoid'], answer: 0, explain: 'comply with = tuân thủ (quy định, luật lệ).' },
+    { q: 'Từ "Collaborate" mang ý nghĩa gì trong công việc?', options: ['Từ chức', 'Hợp tác, cộng tác', 'Sa thải', 'Kiểm toán'], answer: 1, explain: 'Collaborate = hợp tác cùng làm việc.' },
+    { q: 'Từ nào đồng nghĩa với "Revenue"?', options: ['Expense', 'Debt', 'Income / Earnings', 'Penalty'], answer: 2, explain: 'Revenue = doanh thu.' },
+    { q: '"Turn down an offer" có nghĩa là:', options: ['Từ chối lời đề nghị', 'Ký hợp đồng ngay', 'Tăng lương gấp đôi', 'Hạ nhiệt phòng họp'], answer: 0, explain: 'turn down = refuse / reject (từ chối).' },
+    { q: 'Từ "Delegate" trong quản trị nghĩa là:', options: ['Ủy thác, giao phó việc', 'Ôm đồm mọi việc', 'Hủy dự án', 'Phê bình nhân viên'], answer: 0, explain: 'Delegate = giao nhiệm vụ, ủy quyền cho cấp dưới.' },
+    { q: '"We need to ___ the new marketing strategy this Monday."', options: ['implement', 'terminate', 'postpone forever', 'forget'], answer: 0, explain: 'implement = triển khai, thực thi kế hoạch.' },
+    { q: 'Từ "Reimburse" dùng khi công ty muốn:', options: ['Hoàn trả / Bồi hoàn chi phí', 'Cắt giảm nhân sự', 'Chuyển trụ sở', 'Đình chỉ công tác'], answer: 0, explain: 'Reimburse = hoàn tiền công tác/chi phí đã ứng.' },
+    { q: 'Từ "Unanimous" trong biên bản họp nghĩa là:', options: ['Bất đồng sâu sắc', 'Nhất trí 100%', 'Hoãn vô thời hạn', 'Thiếu thành viên'], answer: 1, explain: 'Unanimous = đồng thuận tuyệt đối.' }
+  ],
+  ielts: [
+    { q: 'Từ học thuật "Fluctuate" dùng để mô tả biểu đồ:', options: ['Tăng vọt thẳng đứng', 'Dao động lên xuống liên tục', 'Đi ngang bất biến', 'Rơi tự do về 0'], answer: 1, explain: 'Fluctuate = dao động, biến động thất thường (IELTS Writing Task 1).' },
+    { q: '"Empirical evidence" nghĩa là:', options: ['Tin đồn thất thiệt', 'Bằng chứng thực nghiệm / quan sát thực tế', 'Giả thuyết chưa kiểm chứng', 'Ý kiến chủ quan'], answer: 1, explain: 'Empirical = dựa trên thực chứng, quan sát thực tế.' },
+    { q: 'Từ "Mitigate" trong câu "mitigate climate change" nghĩa là:', options: ['Làm trầm trọng thêm', 'Giảm nhẹ, làm dịu bớt', 'Phớt lờ hoàn toàn', 'Tăng tốc độ'], answer: 1, explain: 'Mitigate = giảm thiểu tác hại / làm dịu bớt.' },
+    { q: 'Từ "Ubiquitous" đồng nghĩa với:', options: ['Extremely rare', 'Everywhere / Omnipresent', 'Hidden', 'Ancient'], answer: 1, explain: 'Ubiquitous = có mặt ở khắp mọi nơi.' },
+    { q: '"Scrutinize" trong nghiên cứu học thuật nghĩa là:', options: ['Xem lướt qua', 'Kiểm tra, soi xét cực kỳ kỹ lưỡng', 'Sao chép lại', 'Bỏ qua số liệu'], answer: 1, explain: 'Scrutinize = xem xét kỹ lưỡng từng chi tiết.' },
+    { q: 'Idiom "Back to the drawing board" nghĩa là:', options: ['Hoàn tất dự án', 'Làm lại từ đầu sau khi thất bại', 'Vẽ tranh sơn dầu', 'Đạt giải nhất'], answer: 1, explain: 'Bắt đầu lại từ vạch xuất phát để thiết kế lại phương án.' },
+    { q: 'Từ "Exacerbate" có nghĩa là:', options: ['Cải thiện rõ rệt', 'Làm vấn đề tồi tệ thêm', 'Giải quyết dứt điểm', 'Cân bằng hoàn hảo'], answer: 1, explain: 'Exacerbate = làm trầm trọng hóa tình hình.' },
+    { q: '"Paradigm shift" dùng để chỉ:', options: ['Sự thay đổi mô hình / hệ tư duy toàn diện', 'Lỗi đánh máy nhỏ', 'Thay đổi ca làm việc', 'Chuyển đổi tiền tệ'], answer: 0, explain: 'Paradigm shift = bước ngoặt thay đổi hoàn toàn hệ quy chiếu.' }
+  ],
+  tech: [
+    { q: 'Trong lập trình, "Latency" dùng để chỉ:', options: ['Độ trễ truyền dữ liệu', 'Dung lượng ổ cứng', 'Độ phân giải màn hình', 'Số lượng màu sắc'], answer: 0, explain: 'Latency = thời gian trễ từ lúc gửi yêu cầu tới khi nhận phản hồi.' },
+    { q: '"Deprecated" trong tài liệu API có nghĩa là:', options: ['Tính năng mới ra mắt', 'Đã lỗi thời, sắp bị loại bỏ, không nên dùng mới', 'Bảo mật tối đa', 'Chạy nhanh gấp 10 lần'], answer: 1, explain: 'Deprecated = không còn được khuyến khích sử dụng.' },
+    { q: '"Idempotent" trong REST API nghĩa là gì?', options: ['Gọi 1 lần hay nhiều lần cùng tham số đều cho kết quả trạng thái như nhau', 'Luôn trả về lỗi 500', 'Chỉ chạy được ban đêm', 'Tự động xóa database'], answer: 0, explain: 'VD: PUT/DELETE là idempotent; gọi lại không tạo bản sao dư thừa.' },
+    { q: 'Cụm "Bottleneck" trong hiệu năng hệ thống chỉ:', options: ['Nút thắt cổ chai làm chậm toàn bộ luồng xử lý', 'Giao diện bắt mắt', 'Hệ thống sao lưu đám mây', 'Tốc độ tải trang 0ms'], answer: 0, explain: 'Bottleneck = điểm nghẽn làm giảm thông lượng hệ thống.' },
+    { q: 'Trong JavaScript, `typeof null` trả về giá trị kinh điển nào?', options: ['"null"', '"undefined"', '"object"', '"boolean"'], answer: 2, explain: 'Bug lịch sử nổi tiếng từ JS 1.0: typeof null === "object".' },
+    { q: 'Giao thức HTTPS sử dụng cổng (port) mặc định nào?', options: ['80', '22', '443', '3000'], answer: 2, explain: 'HTTP là 80, SSH là 22, HTTPS bảo mật TLS mặc định là 443.' },
+    { q: 'Độ phức tạp thời gian của Tìm kiếm nhị phân (Binary Search) là:', options: ['O(n)', 'O(n²)', 'O(log n)', 'O(2^n)'], answer: 2, explain: 'Mỗi bước chia đôi tập dữ liệu đã sắp xếp -> O(log n).' },
+    { q: 'Từ "Scalable" dùng để khen một kiến trúc phần mềm:', options: ['Có khả năng mở rộng quy mô dễ dàng khi tải tăng', 'Rất dễ bị sập khi có nhiều người dùng', 'Viết bằng 1 dòng code duy nhất', 'Không cần internet'], answer: 0, explain: 'Scalable = khả năng mở rộng linh hoạt.' }
+  ]
+};
 
 export const GAME_CATALOG_DATA = [
-  { id: 'bossBattle', title: "Word Boss Battle 🔥 NEW", description: "Đấu Trùm Từ Vựng RPG! Thi triển chiêu thức Lexical Strike, Antonym Nova đánh gục Quái Vật Ngữ Pháp!", color: "bg-gradient-to-r from-red-600 to-amber-600", shadow: "shadow-red-500/30", xp: "+200 XP", players: "HOT 🔥 2.4k đang đấu" },
+  { id: 'bossBattle', title: "Đấu Trùm Kiến Thức RPG 🔥", description: "Đấu Trùm theo từng chủ đề! Phản xạ nhanh = Chí mạng, tích Combo & dùng Khiên, x2 Sát Thương, 50/50!", color: "bg-gradient-to-r from-red-600 to-amber-600", shadow: "shadow-red-500/30", xp: "+200 XP", players: "HOT 🔥 2.4k đang đấu" },
+  { id: 'escapeRoom', title: "Phòng Thoát Hiểm 3–5 Phút 🔐 NEW", description: "Giải mật mã ngôn ngữ, sửa code lỗi & ghép sự kiện lịch sử để thoát khỏi căn phòng khóa trước khi hết giờ!", color: "bg-gradient-to-r from-emerald-600 to-teal-700", shadow: "shadow-emerald-500/30", xp: "+180 XP", players: "NEW 🔐 Thử thách logic" },
+  { id: 'dailyPuzzle', title: "Daily Wordle & Connections 🧩 NEW", description: "Thử thách 60s đoán khái niệm qua 3-4 Emoji hoặc gom 16 từ khóa thành 4 nhóm kiến thức ẩn!", color: "bg-gradient-to-r from-violet-600 to-fuchsia-600", shadow: "shadow-violet-500/30", xp: "+120 XP", players: "DAILY 🧩 Cập nhật mỗi ngày" },
   { id: 'vocab', title: "Vocabulary Match", description: "Ghép nối các từ vựng tiếng Anh với ý nghĩa tiếng Việt chính xác. Chinh phục thời gian ngắn nhất!", color: "bg-blue-500", shadow: "shadow-blue-500/20", xp: "+50 XP", players: "1.2k đang chơi" },
   { id: 'quiz', title: "Speed Quiz", description: "Đua thời gian trả lời trắc nghiệm nhanh. Chỉ 15 giây cho một câu hỏi thú vị!", color: "bg-rose-500", shadow: "shadow-rose-500/20", xp: "+100 XP", players: "800 đang chơi" },
   { id: 'scram', title: "Word Scramble", description: "Nối chữ thành từ. Ghép các ký tự bị xáo trộn thành từ tiếng Anh hoàn chỉnh theo gợi ý!", color: "bg-purple-500", shadow: "shadow-purple-500/20", xp: "+60 XP", players: "950 đang chơi" },
