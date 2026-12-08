@@ -434,6 +434,41 @@ export default function Dashboard() {
               <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Học 5 thì cốt lõi cơ bản đến nâng cao và phản xạ nhanh cùng AI.</p>
             </Link>
           </div>
+
+          {/* Interactive Worlds & Labs Discovery */}
+          <div className="premium-card p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-black text-base text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-amber-500" />
+                Khu Vui Chơi &amp; Phòng Thí Nghiệm Tương Tác
+              </h3>
+              <Link href="/games" className="text-xs font-black text-primary hover:underline flex items-center gap-1">
+                Vào Game Hub <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {[
+                { href: '/games', icon: '⚔️', title: 'Đấu Trùm RPG', desc: 'Combo, Khiên, 50/50' },
+                { href: '/feynman', icon: '👽', title: 'Feynman AI Duel', desc: 'Dạy Alien & Bé Bi' },
+                { href: '/focus', icon: '🏝️', title: 'Focus World', desc: 'Pomodoro + Mix Âm' },
+                { href: '/collection', icon: '🎴', title: 'Gacha Thẻ SRS', desc: 'Triệu hồi & Tiến hóa' },
+                { href: '/games', icon: '🔐', title: 'Thoát Hiểm 4p', desc: 'Giải mã & Vá bug' },
+                { href: '/daily', icon: '🧩', title: 'Daily Wordle', desc: 'Emoji 60s & 16→4' },
+                { href: '/timemachine', icon: '⏳', title: 'Cỗ Máy Thời Gian', desc: 'CYOA & Phỏng vấn' },
+                { href: '/lab', icon: '🧪', title: 'Phòng Lab Điên', desc: 'Audio, Vật lý, Code' },
+              ].map((item, i) => (
+                <Link
+                  key={i}
+                  href={item.href}
+                  className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-primary/10 border border-slate-100 dark:border-slate-800 hover:border-primary/40 transition-all group"
+                >
+                  <div className="text-2xl mb-1 group-hover:scale-110 transition-transform inline-block">{item.icon}</div>
+                  <p className="font-black text-xs text-slate-800 dark:text-slate-100 truncate">{item.title}</p>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">{item.desc}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* Right Sidebar */}

@@ -24,7 +24,13 @@ import {
   Music, 
   GraduationCap, 
   Award, 
-  Clock 
+  Clock,
+  Brain,
+  Trees,
+  Crown,
+  Sparkles,
+  Compass,
+  FlaskConical
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
@@ -44,6 +50,12 @@ const STATIC_MENU_ITEMS = [
   { icon: PenTool, label: 'Writing Journal', href: '/journal' },
   { icon: MessageSquare, label: 'AI Chat', href: '/chat' },
   { icon: Gamepad2, label: 'Quiz & Games', href: '/games' },
+  { icon: Brain, label: 'Feynman AI Duel', href: '/feynman' },
+  { icon: Trees, label: 'Focus World', href: '/focus' },
+  { icon: Crown, label: 'Gacha Cards & SRS', href: '/collection' },
+  { icon: Sparkles, label: 'Daily Puzzles', href: '/daily' },
+  { icon: Compass, label: 'Time Machine', href: '/timemachine' },
+  { icon: FlaskConical, label: 'Mad Lab Sandbox', href: '/lab' },
   { icon: GraduationCap, label: 'TOEIC Center', href: '/toeic' },
   { icon: Award, label: 'IELTS Center', href: '/ielts' },
   { icon: Music, label: 'Music Hub', href: '/music' },
