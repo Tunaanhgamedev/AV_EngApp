@@ -17,6 +17,7 @@ const ImageGuessGame = lazy(() => import('./components/ImageGuessGame'));
 const WordHunterGame = lazy(() => import('./components/WordHunterGame'));
 const WordBossBattleGame = lazy(() => import('./components/WordBossBattleGame'));
 const EscapeRoomGame = lazy(() => import('./components/EscapeRoomGame'));
+const DailyPuzzleGame = lazy(() => import('./components/DailyPuzzleGame'));
 
 const GameLoading = () => (
   <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center">
@@ -31,6 +32,7 @@ const getGameIcon = (id: string) => {
   switch (id) {
     case 'bossBattle': return <Swords className="w-10 h-10 text-yellow-300" />;
     case 'escapeRoom': return <KeyRound className="w-10 h-10 text-emerald-200" />;
+    case 'dailyPuzzle': return <Sparkles className="w-10 h-10 text-fuchsia-200" />;
     case 'vocab': return <Target className="w-10 h-10" />;
     case 'quiz': return <Timer className="w-10 h-10" />;
     case 'scram': return <Brain className="w-10 h-10" />;
@@ -179,6 +181,7 @@ export default function GamesPage() {
       <Suspense fallback={<GameLoading />}>
         {activeGame === 'bossBattle' && <WordBossBattleGame {...gameProps} />}
         {activeGame === 'escapeRoom' && <EscapeRoomGame {...simpleProps} />}
+        {activeGame === 'dailyPuzzle' && <DailyPuzzleGame {...simpleProps} />}
         {activeGame === 'vocab' && <VocabMatchGame {...gameProps} />}
         {activeGame === 'quiz' && <SpeedQuizGame {...gameProps} />}
         {activeGame === 'scram' && <WordScrambleGame {...gameProps} />}
